@@ -6,9 +6,9 @@ The `fastautoml.Miscoding` class allow us to compute the relevance of features, 
 
 ## Feature Relevance
 
-Let's generate a synthetic dataset composed by 1000 random points belonging to 10 Gaussian blobs. The samples of the dataset are described by 20 features, from which only 4 are informative.
+Let's generate a synthetic dataset composed by 1000 random points belonging to 10 Gaussian blobs. The samples of the dataset are described by 20 features, from which only 4 are informative. Next figure shows the blobs projected into the two dimensional space defined by the features x<sub>8</sub> and x<sub>10</sub>.
 
-fig
+![Ten Gaussian Blobs](https://github.com/rleiva/fastautoml/blob/master/images/10gaussianblobs.png)
 
 For more information about how to identify the relevance of features using the `Miscoding` class see the following blog entries:
 
