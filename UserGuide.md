@@ -21,7 +21,7 @@ This user guide contains:
 * Auto Classification
 * Auto Regression
 * Auto Time Series
-* Feature Selection
+* [Feature Selection](https://github.com/rleiva/fastautoml/wiki/Feature-Selection)
 * Model Evaluation
 * Model Complexity
 * Hyperparameters Selection
