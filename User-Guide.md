@@ -39,5 +39,3 @@ This user guide contains the following sections:
 * [Model Inaccuacy](https://github.com/rleiva/fastautoml/wiki/Model-Inaccuracy)
 * Model Complexity (TBD)
 * Hyperparameters Selection (TBD)
-
-For more information, see our Reference API.
