@@ -22,7 +22,7 @@ This user guide contains:
 * Auto Regression
 * Auto Time Series
 * [Feature Selection](https://github.com/rleiva/fastautoml/wiki/Feature-Selection)
-* Model Evaluation
+* [Model Inaccuacy](https://github.com/rleiva/fastautoml/wiki/Model-Inaccuracy)
 * Model Complexity
 * Hyperparameters Selection
 
