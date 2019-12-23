@@ -36,12 +36,20 @@ Inaccuracy()
 For more information about the inaccuracy class see the following blog entries:
 
  * Score vs. Inaccuracy (TBD)
+ * Influence of the Shape of Errors (TBD)
+ * Dealing with Imbalanced Datasets (TBD)
 
-## Shape of Errors
+## Inaccuracy of Predictions
 
+The class `Inaccuracy` can also work directly with a set of predictions, instead of using a model. This allow us to compute the inaccuracy of models not implemented by `scikit-learn`.
 
+```python
+>>> pred = tree.predict(X)
+>>> inacc.inaccuracy_predictions(pred)
+0.17094976238811344
+```
 
-## Imbalanced Datasets
+As it was expected, both methods provide the same result.
 
 ## Mathematical Formulation
 
