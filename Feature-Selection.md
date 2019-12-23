@@ -34,8 +34,8 @@ As it was expected, the `Miscoding` class was able to identify the four relevant
 
 For more information about how to identify the relevance of features using the `Miscoding` class see the following blog entries:
 
-* Miscoding of Random Distributions
-* Correlation vs Miscoding
+* Miscoding of Random Distributions (TBD)
+* Correlation vs Miscoding (TBD)
 
 ## Optimal Feature Selection
 
@@ -65,6 +65,9 @@ As we can see, non-relevant features have now a negative value. In our study, we
 
 For more information about how to select the optimal subset of features see the following blog entries:
 
-* Optimal Feature Selection
+* Optimal Feature Selection (TBD)
+* Miscoding of Models (TBD)
 
 ## Mathematical Formulation
+
+(TBD)
