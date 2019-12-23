@@ -20,7 +20,7 @@ This user guide contains:
 * Introduction (TBD)
 * Auto Classification (TBD)
 * Auto Regression (TBD)
-* Auto Time Series (TBD)
+* [Auto Time Series] (https://github.com/rleiva/fastautoml/wiki/Auto-Time-Series)
 * [Feature Selection](https://github.com/rleiva/fastautoml/wiki/Feature-Selection)
 * [Model Inaccuacy](https://github.com/rleiva/fastautoml/wiki/Model-Inaccuracy)
 * Model Complexity (TBD)
