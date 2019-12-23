@@ -17,13 +17,13 @@ meanwhile the models generated with `fastautoml` have the same accuracy (or even
 
 This user guide contains:
 
-* Introduction
-* Auto Classification
-* Auto Regression
-* Auto Time Series
+* Introduction (TBD)
+* Auto Classification (TBD)
+* Auto Regression (TBD)
+* Auto Time Series (TBD)
 * [Feature Selection](https://github.com/rleiva/fastautoml/wiki/Feature-Selection)
 * [Model Inaccuacy](https://github.com/rleiva/fastautoml/wiki/Model-Inaccuracy)
-* Model Complexity
-* Hyperparameters Selection
+* Model Complexity (TBD)
+* Hyperparameters Selection (TBD)
 
 For more information, see our Reference API.
