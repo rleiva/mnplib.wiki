@@ -37,5 +37,5 @@ This user guide contains the following sections:
 * [Auto Time Series](https://github.com/rleiva/fastautoml/wiki/Auto-Time-Series)
 * [Feature Selection](https://github.com/rleiva/fastautoml/wiki/Feature-Selection)
 * [Model Inaccuacy](https://github.com/rleiva/fastautoml/wiki/Model-Inaccuracy)
-* Model Complexity (TBD)
+* [Model Complexity](https://github.com/rleiva/fastautoml/wiki/Model-Complexity)
 * Hyperparameters Selection (TBD)
