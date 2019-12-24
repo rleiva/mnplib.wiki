@@ -2,7 +2,7 @@
 
 A time series is a sequence of data points X = {x<sub>1</sub>, x<sub>2</sub>, ..., x<sub>n</sub>} collected in order. From a machine learning point of view, forecasting a time series refer to the problem of estimating the unknown x<sub>t+1</sub> value given the known k values x<sub>t</sub>, ..., x<sub>t-k</sub>.
 
-The `fastautoml` library provides the class `AutoTimeSeries` to find optimal models for time series forecasting.
+The `fastautoml` library provides the class `AutoTimeSeries` to find optimal models for time series forecasting. Please, refer to the Reference API (TDB) for a list of supported families of models.
 
 ## Air Passengers dataset
 
