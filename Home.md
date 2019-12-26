@@ -33,7 +33,7 @@ Besides to these classes, the `fastautoml` library provide the following tools:
 This user guide contains the following sections:
 
 * [Auto Classification](https://github.com/rleiva/fastautoml/wiki/Auto-Classification)
-* Auto Regression (TBD)
+* [Auto Regression](https://github.com/rleiva/fastautoml/wiki/Auto-Regression)
 * [Auto Time Series](https://github.com/rleiva/fastautoml/wiki/Auto-Time-Series)
 * [Feature Selection](https://github.com/rleiva/fastautoml/wiki/Feature-Selection)
 * [Model Inaccuacy](https://github.com/rleiva/fastautoml/wiki/Model-Inaccuracy)
