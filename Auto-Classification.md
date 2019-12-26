@@ -1,6 +1,6 @@
 # Auto Classification
 
-The `fastautoml.AutoClassifier` class automatically select the best model for a classification problem. In particular, it compute the optimal subset of features, select the best family of models, and the best hyperparameters for the model selected. Please, refer to the Reference API (TDB) for a list of supported families of models.
+The `fastautoml.AutoClassifier` class automatically select the best model for a classification problem. In particular, it computes the optimal subset of features, select the best family of models, and the best hyperparameters for the model selected. Please, refer to the Reference API (TDB) for a list of supported families of models.
 
 ## Classification of Digits
 
