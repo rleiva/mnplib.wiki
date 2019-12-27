@@ -70,4 +70,26 @@ For more information about how to select the optimal subset of features see the 
 
 ## Mathematical Formulation
 
-(TBD)
+Let's **X** = {**x<sub>1</sub>**, ..., **x<sub>p</sub>**} be a dataset composed by p features, **y** the target variable , and **x<sub>j</sub>** the _j−th_ feature.
+
+We define the _feature miscoding_ of **x<sub>j</sub>** as a representation of **y** as:
+
+![Feature Miscoding](https://github.com/rleiva/fastautoml/blob/master/images/math_featuremiscoding.png)
+
+If **x** is a qualitative vector (either a feature or the target variable) taking values from a set labels **G** = {g<sub>1</sub>, ..., g<sub>l</sub>}, the Kolmogorov complexity of **x** can be approximated by:
+
+![Kolmogorov Compression](https://github.com/rleiva/fastautoml/blob/master/images/math_kolmogorovcompression.png)
+
+If **x** is a quantitative vector, it has to be discretized first.
+
+We define the _adjusted miscoding_ as the normalized version of the complemens of the feature miscodings:
+
+![Adjusted Miscoding](https://github.com/rleiva/fastautoml/blob/master/images/math_adjustedmiscoding.png)
+
+We define the _partial miscoding_ of **x<sub>j</sub>** as a representation of **y**, as:
+
+![Partial Miscoding](https://github.com/rleiva/fastautoml/blob/master/images/math_partialmiscoding.png)
+
+Let's **Z** = {**z<sub>1</sub>**, ..., **z<sub>k</sub>**} be a subset of features of **X**. We define the miscoding of **Z** as a representation of **y** as:
+
+![Miscoding](https://github.com/rleiva/fastautoml/blob/master/images/math_miscodingsubset.png)
