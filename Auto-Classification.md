@@ -29,6 +29,11 @@ For more information about how to select the optimal classifier see the followin
  * A Comparision of Time and Accuracy in AutoML libraries (TBD)
  * AutoML for Financial Data (TBD)
 
-## Mathematical Formulation
+## Supported Models
 
-(TBD)
+The following families of models are currently supported for the auto-classification part:
+
+* [MultinomialNB](https://scikit-learn.org/stable/modules/generated/sklearn.naive_bayes.MultinomialNB.html)
+* [DecisionTreeClassifier](https://scikit-learn.org/stable/modules/generated/sklearn.tree.DecisionTreeClassifier.html)
+* [LinearSVC](https://scikit-learn.org/stable/modules/generated/sklearn.svm.LinearSVC.html)
+* [MLPClassifier](https://scikit-learn.org/stable/modules/generated/sklearn.neural_network.MLPClassifier.html)
