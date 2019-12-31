@@ -47,6 +47,10 @@ AutoTimeSeries()
 0.9844207308319846
 ```
 
-## Mathematical Formulation
+## Supported Models
 
-(TBD)
+The following families of models are currently supported for the auto-time series part:
+
+* [AutoRegressive](https://en.wikipedia.org/wiki/Autoregressive_model)
+* [MovingAverage](https://en.wikipedia.org/wiki/Moving_average)
+* [ExponentialSmoothing](https://en.wikipedia.org/wiki/Exponential_smoothing)
