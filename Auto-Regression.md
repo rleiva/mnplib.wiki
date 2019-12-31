@@ -28,6 +28,11 @@ For more information about how to select the optimal Regressor see the following
 
  * A Comparision of Time and Accuracy in AutoML libraries (TBD)
 
-## Mathematical Formulation
+## Supported Models
 
-(TBD)
+The following families of models are currently supported for the auto-regression part:
+
+* [LinearRegression](https://scikit-learn.org/stable/modules/generated/sklearn.linear_model.LinearRegression.html)
+* [LinearSVR](https://scikit-learn.org/stable/modules/generated/sklearn.svm.LinearSVR.html)
+* [DecisionTreeRegressor](https://scikit-learn.org/stable/modules/generated/sklearn.tree.DecisionTreeRegressor.html)
+* [MLPRegressor](https://scikit-learn.org/stable/modules/generated/sklearn.neural_network.MLPRegressor.html)
