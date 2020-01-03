@@ -43,4 +43,4 @@ For more uses of the `Nescience` class see the following blog entries:
 
 ## Mathematical Formulation
 
-(TBD)
+The nescience of a dataset, a target variable and a model is given by a function of the miscoding, inaccuracy and surfeit of these elements.
