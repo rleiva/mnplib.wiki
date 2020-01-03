@@ -62,4 +62,12 @@ For more information about how to compute the surfeit of a model using the `Surf
 
 ## Mathematical Formulation
 
-(TBD)
+Let's **X** be a dataset, **y** the target variable , and m a model. We define the surfeit of the model m for the target values **y**, as:
+
+![Feature Miscoding](https://github.com/rleiva/fastautoml/blob/master/images/math_surfeit.png)
+
+If **x** is a qualitative vector (either a feature or the target variable) taking values from a set labels **G** = {g<sub>1</sub>, ..., g<sub>l</sub>}, the Kolmogorov complexity of **x** can be approximated by:
+
+![Kolmogorov Compression](https://github.com/rleiva/fastautoml/blob/master/images/math_kolmogorovcompression.png)
+
+If **x** is a quantitative vector, it has to be discretized first.
