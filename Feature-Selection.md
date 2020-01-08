@@ -35,7 +35,7 @@ As it was expected, the `Miscoding` class was able to identify the four relevant
 For more information about how to identify the relevance of features using the `Miscoding` class see the following blog entries:
 
 * Miscoding of Random Distributions (TBD)
-* Correlation vs Miscoding (TBD)
+* [Correlation vs Miscoding](https://github.com/rleiva/fastautoml/wiki/Correlation-vs-Miscoding)
 
 ## Optimal Feature Selection
 
