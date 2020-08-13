@@ -1,6 +1,6 @@
 # Fast Auto-Machine Learning
 
-`fastautoml` is a highly efficient open source library for auto-machine learning based on Python and built on top of [scikit-learn](https://scikit-learn.org/stable/). The library is based on the _minimum nescience principle_, a novel mathematical theory that measures how well we understand a problem given a representation and a description.  In case of machine learning, representations are based on datasets, and descriptions are based on models.
+`fastautoml` is a highly efficient open source library for auto-machine learning based on Python and built on top of [scikit-learn](https://scikit-learn.org/stable/). The library is based on the [_minimum nescience principle_](http://www.mathematicsunknown.com/), a novel mathematical theory that measures how well we understand a problem given a representation and a description.  In case of machine learning, representations are based on datasets, and descriptions are based on models.
 
 The minimum nescience principle allow us to automate some of the common tasks performed by data scientists, from feature selection, model selection, or hyperparameters optimization.
 
