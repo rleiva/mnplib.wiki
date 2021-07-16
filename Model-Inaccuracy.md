@@ -2,7 +2,7 @@
 
 Given a dataset X, a target variable y, and a model m, the _inaccuracy_ of m measures the distance between real and predicted values, that is, how difficult is to reconstruct y given the predictions of m, and the other way around. Another interpretation of the concept inaccuracy would be as the effort (measured as the length of a computer program) required to fix the errors made by the model m.
 
-The `fastautoml.Inaccuracy` class allow us to compute the inaccuracy of a model given a dataset and a target variable.
+The `nescience.inaccuracy` class allow us to compute the inaccuracy of a model given a dataset and a target variable.
 
 ## Model Evaluation
 
@@ -25,8 +25,8 @@ DecisionTreeClassifier(class_weight=None, criterion='gini', max_depth=None,
 With the following code we can compute the inaccuracy of this model, that is, the quality of the predictions made by the model.
 
 ```python
->>> from fastautoml.fastautoml import Inaccuracy
->>> inacc = Inaccuracy()
+>>> from nescience.inaccuracy import Inaccuracy
+>>> inacc = Inaccuracy(y_type='categorical')
 >>> inacc.fit(X, y)
 Inaccuracy()
 >>> inacc.inaccuracy_model(tree)
