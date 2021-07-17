@@ -2,7 +2,7 @@
 
 Given a dataset X = {x<sub>1</sub>, ..., x<sub>p</sub>} composed by p features, and a target variable y, the _miscoding_ of the feature x<sub>j</sub> measures how difficult is to reconstruct y given x<sub>j</sub>, and the other way around. We are not only interested in to identify how much information x<sub>j</sub> contains about y, but also if x<sub>j</sub> contains additional information that is not related to y (which is a bad thing).
 
-The `fastautoml.Miscoding` class allow us to compute the relevance of features, the quality of a dataset, and select the optimal subset of features to include in a study.
+The `nescience.Miscoding` class allow us to compute the relevance of features, the quality of a dataset, and select the optimal subset of features to include in a study.
 
 ## Feature Relevance
 
@@ -20,7 +20,7 @@ Next figure shows the blobs projected into the two dimensional space defined by 
 Let's compute the miscoding of each feature with respect to the target variable.
 
 ```python
-from fastautoml.fastautoml import Miscoding
+from nescience.miscoding import Miscoding
 miscoding = Miscoding()
 miscoding.fit(X, y)
 msd = miscoding.miscoding_features(type='adjusted')
@@ -51,7 +51,7 @@ X, y = make_classification(n_samples=1000, n_features=20, n_informative=14, n_re
 And let's compute the `partial` miscoding of these features
 
 ```python
-from fastautoml.fastautoml import Miscoding
+from nescience.miscoding import Miscoding
 miscoding = Miscoding()
 miscoding.fit(X, y)
 mscd = miscoding.miscoding_features(type='partial')
