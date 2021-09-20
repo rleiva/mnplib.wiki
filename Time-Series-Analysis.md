@@ -57,7 +57,7 @@ plt.show()
 
 ![Auto-miscoding](https://github.com/rleiva/fastautoml/blob/master/images/auto-miscoding.png)
 
-As we can see, auto-miscoding is able to recognize that the a lagged version of the time series is relevant to forecast future values, even for large values of the lag, even in the case of a non-stationary time series. Moreover, the auto-miscoding emphasizes the sinusoidal component of the series.
+As we can see, auto-miscoding is able to recognize that the a lagged version of the time series is relevant to forecast future values, even for large values of the lag, even in the case of a non-stationary time series. Moreover, the auto-miscoding emphasizes the seasonal component of the series.
 
 ## Cross-miscoding
 
