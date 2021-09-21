@@ -61,6 +61,55 @@ As we can see, auto-miscoding is able to recognize that the a lagged version of 
 
 ## Cross-miscoding
 
+Cross-miscoding (see [Miscoding](https://github.com/rleiva/nescience/wiki/Feature-Selection)) allows us to estimate how relevant are the previous values of a multivariate time series to forecast future values. The cross-miscoding method compares the time series with a lagged version of its predictive features, for multiple lag values. In this sense, cross-miscoding address the same problem than cross-correlation.
+
+```python
+import numpy as np
+import matplotlib.pyplot as plt
+from statsmodels.api import datasets
+from nescience.timeseries import TimeSeries
+```
+Let's start by loading the sample data: US Macroeconomic Data for 1959Q1 - 2009Q3.
+
+```python
+data = datasets.macrodata.load_pandas().data
+mdata.plot()
+plt.show()
+```
+
+![Auto-miscoding](https://github.com/rleiva/fastautoml/blob/master/images/us_macrodata.png)
+
+Our goal is to identify which ones are the attributes that have a higher (temporal) predictive power over the unemployment rates. As an example, we will compare "realgdp" (real gross domestic product) and "realgovt" (real federal consumption expenditures & gross investment).
+
+```python
+mdata = mdata.drop(["year", "quarter"], axis=1)
+y = mdata["unemp"]
+X = mdata.drop(["unemp"], axis=1)
+ts = TimeSeries(multivariate=True, auto=False)
+ts.fit(y, X)
+```
+
+And let's compute the cross-miscoding of "unemp" with given a lagged version of "realgdp".
+
+```python
+mscd = ts.cross_miscoding(attribute=0, max_lag=50)
+plt.bar(x=np.arange(len(mscd)), height=mscd)
+plt.show()
+```
+
+![Auto-miscoding](https://github.com/rleiva/fastautoml/blob/master/images/realgdp.png)
+
+Let's compute the cross-miscoding of "unemp" with given a lagged version of "realgdp".
+
+```python
+mscd = ts.cross_miscoding(attribute=3, max_lag=50)
+plt.bar(x=np.arange(len(mscd)), height=mscd)
+plt.show()
+```
+
+![Auto-miscoding](https://github.com/rleiva/fastautoml/blob/master/images/realgovt.png)
+
+In the short term, it seems that "realgdp" has a higher predictive power than "realgovt".
 
 ## Forecasting
 
