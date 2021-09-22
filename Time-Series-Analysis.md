@@ -23,7 +23,7 @@ data = co2.data.dropna(axis=0).values.flatten()
 plt.plot(data)
 ```
 
-![Synthetic Time Series](https://github.com/rleiva/fastautoml/blob/master/images/mauna_loa.png)
+![Mauna Loa Atmospheric CO2](https://github.com/rleiva/fastautoml/blob/master/images/mauna_loa.png)
 
 Next code computes a classical auto-correlogram for this time series.
 
@@ -115,23 +115,16 @@ In the short term, it seems that "realgdp" has a higher predictive power than "r
 
 ## Forecasting
 
-```python
->>> import pandas as pd
->>> air = pd.read_csv("AirPassengers.csv")
->>> ts = air["#Passengers"].values
-```
-
-A canonical example of time series is the [air passagers](https://www.kaggle.com/chirag19/air-passengers) dataset, composed by monthly totals of a US airline passengers from 1949 to 1960:
-
-![Air Passengers](https://github.com/rleiva/fastautoml/blob/master/images/AirPassengers.png)
-
-This dataset has to be imported in the following way to be used with the `nescience` library:
+Let's load a sample dataset, the World Copper Market 1951-1975 Dataset.
 
 ```python
->>> import pandas as pd
->>> air = pd.read_csv("AirPassengers.csv")
->>> ts = air["#Passengers"].values
+data = datasets.copper.load_pandas().data
+copper = data["WORLDCONSUMPTION"]
+copper.plot()
+plt.show()
 ```
+
+![World Copper Market](https://github.com/rleiva/fastautoml/blob/master/images/copper.png)
 
 In order to evaluate the quality of the predictions made with the `TimeSeries` class, we will compare against a dummy model that as prediction for x<sub>t+1</sub> it just return the value x<sub>t</sub>.
 
@@ -144,22 +137,21 @@ def dummy_score(ts):
     return score
 ```
 
-If we apply our dummy model to the air passengers dataset we will get the following score:
+If we apply our dummy model to the copper dataset we will get the following score:
 
 ```python
->>> ground_truth(ts)
-0.870694834815031
+dummy_score(np.array(copper))
+0.7077
 ```
 
 The same dataset modeled with the `AutoTimeSeries` class provide the following score:
 
 ```python
->>> from nescience.timeseries import TimeSeries
->>> model = TimeSeries()
->>> model.fit(data)
-TimeSeries()
->>> model.score(data)
-0.9844207308319846
+from nescience.timeseries import TimeSeries
+model = TimeSeries()
+model.fit(copper)
+model.score(copper)
+0.9077
 ```
 
 ## Supported Models
