@@ -12,16 +12,18 @@ Auto-miscoding (see [Miscoding](https://github.com/rleiva/nescience/wiki/Feature
 import numpy as np
 from statsmodels.graphics.tsaplots import plot_acf
 import matplotlib.pyplot as plt
+from statsmodels.api import datasets
 ```
 
-Let's create a simple sinusoidal time series, constantly increasing in the mean and in the standard deviation:
+Let's load a sample dataset, the Mauna Loa Weekly Atmospheric CO2 Data.
 
 ```python
-data = np.array([x + np.sin(x) * 0.1 * x + np.random.randn() * 0.1 for x in range(1, 200)])
+co2  = datasets.co2.load_pandas()
+data = co2.data.dropna(axis=0).values.flatten()
 plt.plot(data)
 ```
 
-![Synthetic Time Series](https://github.com/rleiva/fastautoml/blob/master/images/timeseries_sample.png)
+![Synthetic Time Series](https://github.com/rleiva/fastautoml/blob/master/images/mauna_loa.png)
 
 Next code computes a classical auto-correlogram for this time series.
 
@@ -33,9 +35,9 @@ plt.ylabel("Correlation")
 plt.show()
 ```
 
-![Auto-correlation](https://github.com/rleiva/fastautoml/blob/master/images/auto-correlation.png)
+![Auto-correlation](https://github.com/rleiva/fastautoml/blob/master/images/mauna_autocorrelation.png)
 
-As we can observe, the auto-correlation tell us that beyond lag 15 the time series has no predictive power, which is not true, as we know from the original formula that generated the data. The problem is that auto-correlation is not defined for non-stationary time series (we need a constant mean and a constant standard deviation in order to compute auto-correlation).
+As we can observe, the auto-correlation tell us that all the past weeks have an equally high predictive power, which is not true. The problem is that auto-correlation is not defined for non-stationary time series (we need a constant mean and a constant standard deviation in order to compute auto-correlation).
 
 Let see how auto-miscoding applies to the same time series:
 
@@ -43,7 +45,7 @@ Let see how auto-miscoding applies to the same time series:
 from nescience.timeseries import TimeSeries
 ts = TimeSeries(auto=False)
 ts.fit(data)
-mscd = ts.auto_miscoding(max_lag=25)
+mscd = ts.auto_miscoding(max_lag=100)
 ```
 
 
@@ -55,9 +57,9 @@ plt.title("Auto-miscoding")
 plt.show()
 ```
 
-![Auto-miscoding](https://github.com/rleiva/fastautoml/blob/master/images/auto-miscoding.png)
+![Auto-miscoding](https://github.com/rleiva/fastautoml/blob/master/images/mauna_automiscoding.png)
 
-As we can see, auto-miscoding is able to recognize that the a lagged version of the time series is relevant to forecast future values, even for large values of the lag, even in the case of a non-stationary time series. Moreover, the auto-miscoding emphasizes the seasonal component of the series.
+As we can see, auto-miscoding is able to recognize that the time series has a seasonal component, even in the case of a non-stationary time series.
 
 ## Cross-miscoding
 
