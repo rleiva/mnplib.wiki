@@ -1,6 +1,6 @@
 # Anomalies Detection and Classification
 
-Given a dataset X = {x<sub>1</sub>, ..., x<sub>p</sub>} composed by p features, and a target variable y, the `nescience.anomalies` classs allow us to identify those samples that do not match the regularity patterns found in the rest of the dataset. The Anomalies class also allow us to classify the identified anomalies according to the characteristics they share.
+Given a dataset X = {x<sub>1</sub>, ..., x<sub>p</sub>} composed by p features, and a target variable y, the `nescience.anomalies` class allow us to identify those samples that do not match the regularity patterns found in the rest of the dataset. The Anomalies class also allow us to classify the identified anomalies according to the characteristics they share.
 
 In this scenario we are interested to find if there are houses with an abnormal low price, and why this is the case. In order to do that, we will use the Boston house price dataset. The dataset contains 13 predictive features (numeric and categorical) and the target is the median value of owner-occupied homes.
 
