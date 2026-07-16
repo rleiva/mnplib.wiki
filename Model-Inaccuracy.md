@@ -45,9 +45,12 @@ For more information about the inaccuracy class see the following blog entries:
 The class `Inaccuracy` can also work directly with a set of predictions, instead of using a model. This allow us to compute the inaccuracy of models not implemented by `scikit-learn`.
 
 ```python
->>> pred = tree.predict(X)
->>> inacc.inaccuracy_predictions(pred)
-0.17094976238811344
+from mnplib.inaccuracy import inaccuracy_score
+
+predictions = tree.predict(X)
+prediction_inaccuracy = inaccuracy_score(y, predictions)
+
+print(f"Prediction inaccuracy: {prediction_inaccuracy:.4f}")
 ```
 
 As it was expected, both methods provide the same result.
