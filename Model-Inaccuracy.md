@@ -6,31 +6,32 @@ The `Inaccuracy` class allow us to compute the inaccuracy of a model given a dat
 
 ## Model Evaluation
 
-For this example, we are going to train a `DecisionTreeClassifier` to classify the `digits` dataset using a `min_sample_size` of 5 to avoid overfitting.
+For this example, we are going to train a `DecisionTreeClassifier` to classify the `digits` dataset using a `min_samples_leaf` of 5 to avoid overfitting.
 
 ```python
->>> from sklearn.tree import DecisionTreeClassifier
->>> from sklearn.datasets import load_digits
->>> X, y = load_digits(return_X_y=True)
->>> tree = DecisionTreeClassifier(min_sample_size=5)
->>> tree.fit(X, y)
-DecisionTreeClassifier(class_weight=None, criterion='gini', max_depth=None,
-            max_features=None, max_leaf_nodes=None,
-            min_impurity_decrease=0.0, min_impurity_split=None,
-            min_samples_leaf=5, min_samples_split=2,
-            min_weight_fraction_leaf=0.0, presort=False, random_state=None,
-            splitter='best')
+from sklearn.datasets import load_digits
+from sklearn.tree import DecisionTreeClassifier
+
+X, y = load_digits(return_X_y=True)
+
+tree = DecisionTreeClassifier(
+    min_samples_leaf=5,
+    random_state=1,
+)
+tree.fit(X, y)
 ```
 
 With the following code we can compute the inaccuracy of this model, that is, the quality of the predictions made by the model.
 
 ```python
->>> from nescience.inaccuracy import Inaccuracy
->>> inacc = Inaccuracy(y_type='categorical')
->>> inacc.fit(X, y)
-Inaccuracy()
->>> inacc.inaccuracy_model(tree)
-0.17094976238811344
+from mnplib.inaccuracy import Inaccuracy
+
+metric = Inaccuracy()
+metric.fit(X, y)
+
+model_inaccuracy = metric.inaccuracy_model(tree)
+
+print(f"Model inaccuracy: {model_inaccuracy:.4f}")
 ```
 
 For more information about the inaccuracy class see the following blog entries:
