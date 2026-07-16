@@ -2,7 +2,7 @@
 
 Given a dataset X, a target variable y, and a model m, the _inaccuracy_ of m measures the distance between real and predicted values, that is, how difficult is to reconstruct y given the predictions of m, and the other way around. Another interpretation of the concept inaccuracy would be as the effort (measured as the length of a computer program) required to fix the errors made by the model m.
 
-The `nescience.inaccuracy` class allow us to compute the inaccuracy of a model given a dataset and a target variable.
+The `Inaccuracy` class allow us to compute the inaccuracy of a model given a dataset and a target variable.
 
 ## Model Evaluation
 
