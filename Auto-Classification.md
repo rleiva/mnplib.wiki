@@ -1,6 +1,6 @@
 # Auto Classification
 
-The `NescienceClassifier` class provides an AutoML-style approach to supervised classification based on the [_minimum nescience principle_](https://www.amazon.com/dp/B0GZH1FZ9J).
+The `NescienceClassifier` class provides an AutoML-style approach to supervised classification based on the [*[minimum nescience principle](https://www.amazon.com/dp/B0GZH1FZ9J)*](https://www.amazon.com/dp/B0GZH1FZ9J).
 
 Rather than selecting a model solely according to predictive accuracy, it evaluates each candidate using four components:
 
@@ -9,16 +9,25 @@ Rather than selecting a model solely according to predictive accuracy, it evalua
 * **Inaccuracy**, which measures the discrepancy between the predicted and observed target values.
 * **Surfeit**, which measures unnecessary complexity or redundancy in the model description.
 
-These components are aggregated into a single nescience value. The candidate with the lowest nescience is selected.
+These components are aggregated into a single nescience value, and the candidate with the lowest nescience is selected.
 
 The classifier can therefore perform three related tasks:
 
 1. Compare different families of classification models.
-2. Compare several hyperparameter configurations within each family.
+2. Compare alternative hyperparameter configurations within each family.
 3. Account for the subset of features actually used by each candidate.
 
-The selected model is a conventional fitted scikit-learn estimator and can be inspected, reused, evaluated, or deployed independently of `mnplib`.
+A major advantage of this approach is its computational efficiency. Many AutoML systems obtain strong predictive performance by training large numbers of models, repeatedly evaluating them through cross-validation, and combining several of them into an ensemble. Although effective, this process can require substantial computing time and memory.
 
+`NescienceClassifier` follows a more economical strategy:
+
+* It selects a **single model** rather than constructing an ensemble.
+* It does not require internal cross-validation to rank fitted candidates, because model selection is based directly on nescience.
+* It can use a **greedy search strategy** to explore hyperparameter configurations, retaining changes that reduce nescience instead of exhaustively evaluating every possible combination.
+
+These design choices reduce the number of models that must be fitted and evaluated. As a result, `NescienceClassifier` can be substantially faster than AutoML workflows based on exhaustive search, repeated cross-validation, and model ensembles, particularly when the candidate space is large.
+
+The final result is a conventional fitted scikit-learn estimator rather than a complex ensemble or proprietary prediction pipeline. The selected model can therefore be inspected, interpreted, reused, further tuned, exported, or deployed independently of `mnplib`.
 
 ## Handwritten Digit Classification
 
