@@ -1,6 +1,6 @@
 # Auto Classification
 
-The `NescienceClassifier` class automatically select the best model for a classification problem. In particular, it computes the optimal subset of features, select the best family of models, and the best hyperparameters for the model selected. Please, see below for a list of supported families of models.
+The `NescienceClassifier` class automatically select the best model for a classification problem. In particular, it computes the optimal subset of features, select the best family of models (see below for a list of currently supported families of models), and the best hyperparameters for the model selected.
 
 ## Classification of Digits
 
