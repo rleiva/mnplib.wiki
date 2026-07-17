@@ -1,6 +1,23 @@
 # Auto Classification
 
-The `NescienceClassifier` class automatically select the best model for a classification problem. In particular, it computes the optimal subset of features, select the best family of models (see below for a list of currently supported families of models), and the best hyperparameters for the model selected.
+The `NescienceClassifier` class provides an AutoML-style approach to supervised classification based on the Minimum Nescience Principle.
+
+Rather than selecting a model solely according to predictive accuracy, it evaluates each candidate using four components:
+
+* **Deficiency**, which measures how much relevant target information is missing from the features used by the model.
+* **Surplus**, which measures how much information in those features is unrelated to the target.
+* **Inaccuracy**, which measures the discrepancy between the predicted and observed target values.
+* **Surfeit**, which measures unnecessary complexity or redundancy in the model description.
+
+These components are aggregated into a single nescience value. The candidate with the lowest nescience is selected.
+
+The classifier can therefore perform three related tasks:
+
+1. Compare different families of classification models.
+2. Compare several hyperparameter configurations within each family.
+3. Account for the subset of features actually used by each candidate.
+
+The selected model is a conventional fitted scikit-learn estimator and can be inspected, reused, evaluated, or deployed independently of `mnplib`.
 
 ## Classification of Digits
 
