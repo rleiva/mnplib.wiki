@@ -36,12 +36,20 @@ print(f"Selected model type: {type(selected_model).__name__}")
 print(f"Training nescience: {model.nescience_score():.4f}")
 ```
 
+The results obtained are:
+
+```
 Test accuracy: 0.9689
 Selected candidate: logistic_C_1
 Selected model type: LogisticRegression
 Training nescience: 0.5786
+```
 
-A key difference between the `mnplib` library and other AutoML libraries is that we return one single model as the best possible model, instead of an ensamble of models. In this sense, the data scientst can reuse the results of the `NescienceClassifier` and continue with the analysis.
+A key difference between the `mnplib` library and other AutoML libraries is that we return one single model as the best possible model, instead of an ensamble of models. In this sense, the data scientst can reuse the results of the `NescienceClassifier` and continue with the analysis. The selected estimator is also available through the fitted attribute:
+
+```python
+type(model.model_)
+```
 
 For more information about how to select the optimal classifier see the following blog entries:
 
