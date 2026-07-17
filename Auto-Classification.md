@@ -7,22 +7,41 @@ The `NescienceClassifier` class automatically select the best model for a classi
 In this example we are going to apply our auto classification class to the problem of recognize hand written digits, that is, the `digits` dataset included with `sckit-learn`. 
 
 ```python
->>> from fastautoml.fastautoml import AutoClassifier
->>> from sklearn.datasets import load_digits
->>> from sklearn.model_selection import train_test_split
+from sklearn.datasets import load_digits
+from sklearn.model_selection import train_test_split
 
->>> (X, y) = load_digits(return_X_y=True)
->>> X_train, X_test, y_train, y_test = train_test_split(X, y, random_state=1)
+X, y = load_digits(return_X_y=True)
 
->>> model = AutoClassifier()
->>> model.fit(X_train, y_train)
-AutoClassifier()
->>> model.score(X_test, y_test)
-0.9622222222222222
->>> type(model.model)
-sklearn.svm.classes.LinearSVC
+X_train, X_test, y_train, y_test = train_test_split(X, y, random_state=1)
 ```
-A key difference between the `fastautoml` library and other AutoML libraries is that we return one single model as the best possible model, instead of an ensamble of models. In this sense, the data scientst can reuse the results of the `AutoClassifier` and continue with the analysis.
+
+Fit the automatic minimum-nescience classifier.
+
+```python
+from mnplib.classifier import NescienceClassifier
+
+model = NescienceClassifier(random_state=1)
+model.fit(X_train, y_train)
+```
+
+Compute the Conventional classification accuracy on the test subset, and # Retrieve the selected scikit-learn estimator.
+
+```python
+test_accuracy = model.score(X_test, y_test)
+selected_model = model.get_model()
+
+print(f"Test accuracy: {test_accuracy:.4f}")
+print(f"Selected candidate: {model.best_candidate_name_}")
+print(f"Selected model type: {type(selected_model).__name__}")
+print(f"Training nescience: {model.nescience_score():.4f}")
+```
+
+Test accuracy: 0.9689
+Selected candidate: logistic_C_1
+Selected model type: LogisticRegression
+Training nescience: 0.5786
+
+A key difference between the `mnplib` library and other AutoML libraries is that we return one single model as the best possible model, instead of an ensamble of models. In this sense, the data scientst can reuse the results of the `NescienceClassifier` and continue with the analysis.
 
 For more information about how to select the optimal classifier see the following blog entries:
 
