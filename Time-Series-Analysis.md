@@ -2,7 +2,7 @@
 
 A time series is a sequence of data points X = {x<sub>1</sub>, x<sub>2</sub>, ..., x<sub>n</sub>} measured at fixed time intervals. From a machine learning point of view, forecasting a time series refer to the problem of estimating the unknown x<sub>t+1</sub> value given the known previous k values x<sub>t</sub>, ..., x<sub>t-k</sub>.
 
-The `nescience` library provides the class `TimeSeries` to analyze and find optimal models for time series.
+The `mnplib` library provides the class `TimeSeries` to analyze and find optimal models for time series.
 
 ## Auto-miscoding
 
@@ -42,7 +42,7 @@ As we can observe, the auto-correlation tell us that all the past weeks have an 
 Let see how auto-miscoding applies to the same time series:
 
 ```python
-from nescience.timeseries import TimeSeries
+from mnplib.timeseries import TimeSeries
 ts = TimeSeries(auto=False)
 ts.fit(data)
 mscd = ts.auto_miscoding(max_lag=100)
@@ -69,7 +69,7 @@ Cross-miscoding (see [Miscoding](https://github.com/rleiva/nescience/wiki/Featur
 import numpy as np
 import matplotlib.pyplot as plt
 from statsmodels.api import datasets
-from nescience.timeseries import TimeSeries
+from mnplib.timeseries import TimeSeries
 ```
 Let's start by loading the sample data: US Macroeconomic Data for 1959Q1 - 2009Q3.
 
@@ -147,7 +147,7 @@ dummy_score(np.array(copper))
 The same dataset modeled with the `AutoTimeSeries` class provide the following score:
 
 ```python
-from nescience.timeseries import TimeSeries
+from mnplib.timeseries import TimeSeries
 model = TimeSeries()
 model.fit(copper)
 model.score(copper)
