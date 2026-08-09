@@ -1,6 +1,6 @@
 # Auto Classification
 
-The `NescienceClassifier` class provides an AutoML-style approach to supervised classification based on the [*[minimum nescience principle](https://www.amazon.com/dp/B0GZH1FZ9J)*](https://www.amazon.com/dp/B0GZH1FZ9J).
+The `NescienceClassifier` class provides an AutoML-style approach to supervised classification based on the [*[minimum nescience principle](https://www.amazon.com/dp/B0GZH1FZ9J)*].
 
 Rather than selecting a model solely according to predictive accuracy, it evaluates each candidate using four components:
 
