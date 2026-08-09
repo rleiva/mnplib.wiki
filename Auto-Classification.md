@@ -148,23 +148,13 @@ This makes the result easier to inspect, interpret, reuse, and extend. The selec
 ```python
 selected_model = model.get_model()
 
-print(selected_model)
-print(type(selected_model))
+print(selected_model.estimator)
 ```
-
-It is also stored in the fitted `model_` attribute:
-
-```python
-type(model.model_)
-```
-
-Using `get_model()` is generally preferable in application code because it expresses the intended public interface more clearly.
 
 Once retrieved, the estimator can be used as any other fitted scikit-learn model:
 
 ```python
-selected_model.predict(X_test)
-selected_model.get_params()
+selected_model.estimator.get_params()
 ```
 
 ## Inspecting the Candidate Search
