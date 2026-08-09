@@ -99,7 +99,7 @@ selected_model = model.get_model()
 
 print(f"Test accuracy: {test_accuracy:.4f}")
 print(f"Selected candidate: {model.best_candidate_name_}")
-print(f"Selected model type: {type(selected_model).__name__}")
+print(f"Selected model type: {selected_model.estimator}")
 print(f"Training nescience: {model.nescience_score():.4f}")
 ```
 
@@ -108,7 +108,7 @@ A representative result is:
 ```text
 Test accuracy: 0.9689
 Selected candidate: logistic_C_1
-Selected model type: LogisticRegression
+Selected model type: LogisticRegression(max_iter=1000, penalty=None, random_state=1)
 Training nescience: 0.5786
 ```
 
