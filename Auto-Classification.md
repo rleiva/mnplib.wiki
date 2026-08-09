@@ -172,7 +172,7 @@ The resulting table contains columns such as:
 * `candidate`
 * `model_type`
 * `nescience`
-* `estimator_score`
+* `native_estimator_score`
 * `deficiency`
 * `surplus`
 * `inaccuracy`
