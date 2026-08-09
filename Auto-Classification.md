@@ -164,7 +164,7 @@ The `results_dataframe()` method returns a summary of every evaluated candidate:
 ```python
 results = model.results_dataframe()
 
-print(results)
+results
 ```
 
 The resulting table contains columns such as:
@@ -194,10 +194,19 @@ columns = [
     "surfeit",
 ]
 
-print(results[columns])
+results[columns]
 ```
 
 The table is sorted by increasing nescience, so the selected candidate appears in the first row.
+
+| candidate | model_type | nescience | estimator_score | deficiency | surplus | inaccuracy | surfeit
+-- | -- | -- | -- | -- | -- | -- | --
+logistic_regression_prefix_20 | LogisticRegression | 0.540889 | 0.947290 | 0.200217 | 0.814152 | 0.109430 | 0.674787
+logistic_regression_prefix_22 | LogisticRegression | 0.541959 | 0.964365 | 0.187799 | 0.816878 | 0.078448 | 0.682762
+logistic_regression_prefix_19 | LogisticRegression | 0.542061 | 0.943578 | 0.204846 | 0.812695 | 0.115921 | 0.677826
+logistic_regression_prefix_18 | LogisticRegression | 0.542872 | 0.939124 | 0.214600 | 0.810530 | 0.130233 | 0.677399
+logistic_regression_prefix_24 | LogisticRegression | 0.543290 | 0.968077 | 0.181979 | 0.817994 | 0.068195 | 0.688312
+... | ... | ... | ... | ... | ... | ... | ...
 
 This information is useful for understanding why a model was selected. For example, a highly accurate model may not be chosen if it requires excessive descriptive complexity or uses many irrelevant features.
 
@@ -238,131 +247,6 @@ print(explanation["dominant_component"])
 print(explanation["profile"])
 print(explanation["recommendation"])
 ```
-
-## Configuring the Candidate Models
-
-By default, the current implementation evaluates several configurations from two model families:
-
-### Logistic regression
-
-* `LogisticRegression(C=0.1)`
-* `LogisticRegression(C=1.0)`
-* `LogisticRegression(C=10.0)`
-
-### Decision trees
-
-* `DecisionTreeClassifier(max_depth=2)`
-* `DecisionTreeClassifier(max_depth=3)`
-* `DecisionTreeClassifier(max_depth=5)`
-* Unrestricted `DecisionTreeClassifier`
-
-The default search space is deliberately small and interpretable. It is intended to demonstrate minimum-nescience model selection without introducing the computational and descriptive complexity of a large AutoML search.
-
-## Providing Custom Candidates
-
-A custom candidate set can be supplied as a dictionary mapping names to scikit-learn estimators:
-
-```python
-from sklearn.linear_model import LogisticRegression
-from sklearn.tree import DecisionTreeClassifier
-
-candidates = {
-    "logistic_regularized": LogisticRegression(
-        C=0.1,
-        max_iter=1000,
-        random_state=1,
-    ),
-    "logistic_standard": LogisticRegression(
-        C=1.0,
-        max_iter=1000,
-        random_state=1,
-    ),
-    "small_tree": DecisionTreeClassifier(
-        max_depth=3,
-        random_state=1,
-    ),
-    "larger_tree": DecisionTreeClassifier(
-        max_depth=8,
-        random_state=1,
-    ),
-}
-
-model = NescienceClassifier(
-    candidates=candidates,
-    random_state=1,
-)
-
-model.fit(X_train, y_train)
-```
-
-Custom candidates must be compatible with the `mnplib` model-adapter and serialization layer. A candidate that cannot be converted into the explicit feature subset, prediction vector, and model description required by the nescience calculation cannot be evaluated correctly.
-
-## Selecting the Aggregation Method
-
-The four nescience components can be aggregated in different ways:
-
-```python
-model = NescienceClassifier(
-    aggregation="euclidean",
-    random_state=1,
-)
-```
-
-Available aggregation methods include:
-
-* `euclidean`
-* `arithmetic`
-* `geometric`
-* `harmonic`
-* `maximum`
-* `addition`
-* `product`
-
-The Euclidean aggregation is used by default.
-
-Component weights can also be adjusted:
-
-```python
-model = NescienceClassifier(
-    weights={
-        "deficiency": 1.0,
-        "surplus": 1.0,
-        "inaccuracy": 2.0,
-        "surfeit": 1.0,
-    },
-    random_state=1,
-)
-```
-
-This configuration assigns greater importance to predictive inaccuracy. Changing the aggregation method or weights changes the model-selection criterion and should therefore be justified by the objectives of the application.
-
-## Reproducibility
-
-For reproducible results:
-
-* Set `random_state` in `train_test_split()`.
-* Set `random_state` in `NescienceClassifier`.
-* Use deterministic candidate estimators where possible.
-* Record the versions of Python, scikit-learn, NumPy, and `mnplib`.
-* Keep the training and test subsets unchanged when comparing experiments.
-
-## Interpretation and Limitations
-
-`NescienceClassifier` selects a model using the training representation supplied to `fit()`. It does not use test accuracy or cross-validation accuracy as its selection criterion.
-
-The held-out test subset should therefore remain untouched until the final model has been selected. Repeatedly modifying the candidate search after inspecting test performance would indirectly use the test data for model selection and could produce an optimistic estimate of generalization performance.
-
-For rigorous empirical studies, it may also be useful to compare:
-
-* Minimum-nescience selection.
-* Cross-validation-based selection.
-* Test-set accuracy.
-* Training time.
-* Prediction time.
-* Model-description length.
-* Number of features used.
-
-Nescience should be understood as a model-selection principle that balances representation quality, predictive agreement, and descriptive economy. It complements conventional predictive metrics rather than replacing the need for external validation.
 
 ## Further Reading
 
