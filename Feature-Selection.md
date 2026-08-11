@@ -1,95 +1,193 @@
 # Feature Selection
 
-Given a dataset X = {x<sub>1</sub>, ..., x<sub>p</sub>} composed by p features, and a target variable y, the _miscoding_ of the feature x<sub>j</sub> measures how difficult is to reconstruct y given x<sub>j</sub>, and the other way around. We are not only interested in to identify how much information x<sub>j</sub> contains about y, but also if x<sub>j</sub> contains additional information that is not related to y (which is a bad thing).
+The `Miscoding` class provides a supervised feature-selection method based on the concept of **miscoding**.
 
-The `Miscoding` class allow us to compute the relevance of features, the quality of a dataset, and select the optimal subset of features to include in a study.
+Given a dataset $X = {x_1, \ldots, x_p}$ composed of $p$ features and a target variable $y$, the miscoding of a feature $x_j$ measures how adequate that feature is as a representation of the target. A useful feature should contain information that helps describe or predict $y$, but it should not contain excessive information unrelated to $y$.
+
+This is the main difference between miscoding and many conventional feature-selection criteria. The objective is not only to identify features that are statistically associated with the target, but also to penalize features that introduce unnecessary or irrelevant information. Irrelevant information expands the search space of the learning problem and gives the algorithm more opportunities to fit accidental structure. Unless the model class or training procedure explicitly suppresses such information, this often leads to longer training times, less stable estimates, and unnecessarily complex models.
+
+In `mnplib`, feature selection is based on two complementary ideas:
+
+* **Deficiency**, which measures how much relevant information about the target is missing from the selected features.
+* **Surplus**, which measures how much information in the selected features is unrelated to the target.
+
+A good subset of features should therefore have both low deficiency and low surplus. Low deficiency means that the selected features contain enough relevant information about the target. Low surplus means that they do not introduce much information unrelated to the target. The goal is not to prefer small datasets or minimal representations by default. A large set of features is acceptable if the additional information is relevant. What miscoding penalizes is not information itself, but target-irrelevant information that makes the representation less adequate for the learning problem.
+
+The `Miscoding` class can be used to:
+
+1. Estimate the relevance of individual features.
+2. Rank features according to their miscoding with respect to the target.
+3. Select a compact subset of features for a supervised learning problem.
+4. Support the feature-selection stage of nescience-based AutoML workflows.
 
 ## Feature Relevance
 
-Let's generate a synthetic dataset composed by 1000 random points belonging to 10 Gaussian blobs. The samples of the dataset are described by 20 features, from which only 4 are informative.
+Let us generate a synthetic classification dataset composed of 1,000 samples and 20 numerical features. Only 4 of those features are informative.
 
 ```python
 from sklearn.datasets import make_classification
-X, y = make_classification(n_samples=1000, n_features=20, n_informative=4, n_redundant=0, n_repeated=0, n_classes=10, n_clusters_per_class=1, weights=None, flip_y=0, class_sep=1.0, hypercube=True, shift=0.0, scale=1.0, shuffle=True, random_state=1)
+
+X, y = make_classification(
+    n_samples=1000,
+    n_features=20,
+    n_informative=4,
+    n_redundant=0,
+    n_repeated=0,
+    n_classes=10,
+    n_clusters_per_class=1,
+    flip_y=0,
+    class_sep=3.0,
+    random_state=1,
+)
 ```
 
-Next figure shows the blobs projected into the two dimensional space defined by the features x<sub>8</sub> and x<sub>10</sub>.
-
-![Ten Gaussian Blobs](https://github.com/rleiva/fastautoml/blob/master/images/10gaussianblobs.png)
-
-Let's compute the miscoding of each feature with respect to the target variable.
+The following code fits the `Miscoding` class and computes the miscoding of each feature with respect to the target:
 
 ```python
 from mnplib.miscoding import Miscoding
+
 miscoding = Miscoding()
 miscoding.fit(X, y)
-msd = miscoding.feature_miscoding()
+
+feature_miscoding = miscoding.feature_miscoding()
 ```
 
-If we plot the values of the `msd` array, we will get something like the following figure:
+The array `feature_miscoding` contains one value per feature. Lower values indicate that the corresponding feature is a better representation of the target.
 
-![Feature Relevance](https://github.com/rleiva/fastautoml/blob/master/images/MiscodingGaussianBlobs.png)
-
-As it was expected, the `Miscoding` class was able to identify the four relevant features of the dataset.
-
-For more information about how to identify the relevance of features using the `Miscoding` class see the following blog entries:
-
-* Miscoding of Random Distributions (TBD)
-* [Correlation vs Miscoding](https://github.com/rleiva/fastautoml/wiki/Correlation-vs-Miscoding)
-
-## Optimal Feature Selection
-
-The class `Miscoding` allow us to select the optimal subset of features from our dataset to use to train a model. That subset will contain only those features that are relevant for the problem at hand. That means faster training time, and reduced risk of overfitting. For this purpose, we use the `partial` version of the concept of miscoding. `partial` miscoding is simmilar to the `adjusted` miscoding we have seen in the previous section, but with the difference that non relevant features have a negative value.
-
-Let's generate a synthetic dataset composed by 1000 random points belonging to 10 Gaussian blobs. The samples of the dataset are described by 20 features, from which 14 are informative.
+A simple ranking can be obtained as follows:
 
 ```python
-from sklearn.datasets.samples_generator import make_classification
-X, y = make_classification(n_samples=1000, n_features=20, n_informative=14, n_redundant=0, n_repeated=0, n_classes=10, n_clusters_per_class=1, weights=None, flip_y=0, class_sep=1.0, hypercube=True, shift=0.0, scale=1.0, shuffle=True, random_state=1)
+import numpy as np
+
+ranking = np.argsort(feature_miscoding)
+
+print(ranking)
+print(feature_miscoding[ranking])
 ```
 
-And let's compute the `partial` miscoding of these features
+The first positions of `ranking` correspond to the features with the lowest miscoding and, therefore, the most relevant features according to the Minimum Nescience Principle.
+
+For example, the following code displays the feature ranking:
 
 ```python
-from nescience.miscoding import Miscoding
-miscoding = Miscoding()
-miscoding.fit(X, y)
-mscd = miscoding.miscoding_features(type='partial')
+for position, feature_index in enumerate(ranking, start=1):
+    print(
+        f"{position:2d}. feature {feature_index:2d} "
+        f"miscoding={feature_miscoding[feature_index]:.4f}"
+    )
 ```
 
-Next figure shows the result of classifying the features:
+In this synthetic dataset, the features with the lowest miscoding should correspond approximately to the informative features generated by `make_classification`.
 
-![Feature Relevance](https://github.com/rleiva/fastautoml/blob/master/images/PartialMiscodingGaussianBlobs.png)
+## Plotting Feature Miscoding
 
-As we can see, non-relevant features have now a negative value. In our study, we should use only features with positive partial miscoding.
+The feature miscoding values can be visualized directly:
 
-For more information about how to select the optimal subset of features see the following blog entries:
+```python
+import matplotlib.pyplot as plt
 
-* Optimal Feature Selection (TBD)
-* Miscoding of Models (TBD)
+plt.figure(figsize=(10, 4))
+plt.bar(range(X.shape[1]), feature_miscoding)
+plt.xlabel("Feature")
+plt.ylabel("Miscoding")
+plt.title("Feature miscoding with respect to the target")
+plt.show()
+```
 
-## Mathematical Formulation
+Features with lower miscoding are better candidates for inclusion in a supervised model.
 
-Let's **X** = {**x<sub>1</sub>**, ..., **x<sub>p</sub>**} be a dataset composed by p features, **y** the target variable , and **x<sub>j</sub>** the _j−th_ feature.
+![Miscoding of Gaussian Blobs](https://github.com/rleiva/mnplib/blob/master/images/MiscodingGaussianBlobs.png)
 
-We define the _feature miscoding_ of **x<sub>j</sub>** as a representation of **y** as:
+This interpretation is different from correlation or mutual information alone. A feature may contain some information about the target but also include a large amount of unrelated information. Miscoding penalizes that surplus information because it makes the representation less adequate.
 
-![Feature Miscoding](https://github.com/rleiva/fastautoml/blob/master/images/math_featuremiscoding.png)
+## Selecting a Subset of Features
 
-If **x** is a qualitative vector (either a feature or the target variable) taking values from a set labels **G** = {g<sub>1</sub>, ..., g<sub>l</sub>}, the Kolmogorov complexity of **x** can be approximated by:
+The `Miscoding` class can also be used to select a subset of features.
 
-![Kolmogorov Compression](https://github.com/rleiva/fastautoml/blob/master/images/math_kolmogorovcompression.png)
+```python
+selected_features = miscoding.select_features()
 
-If **x** is a quantitative vector, it has to be discretized first.
+print(selected_features)
+```
 
-We define the _adjusted miscoding_ as the normalized version of the complemens of the feature miscodings:
+The selected subset can then be used to train a conventional machine-learning model:
 
-![Adjusted Miscoding](https://github.com/rleiva/fastautoml/blob/master/images/math_adjustedmiscoding.png)
+```python
+X_selected = X[:, selected_features]
+```
 
-We define the _partial miscoding_ of **x<sub>j</sub>** as a representation of **y**, as:
+The objective is to obtain a representation that is smaller, more focused, and more adequate for the target variable. This can reduce training time, improve interpretability, and lower the risk of using irrelevant information.
 
-![Partial Miscoding](https://github.com/rleiva/fastautoml/blob/master/images/math_partialmiscoding.png)
+For example:
 
-Let's **Z** = {**z<sub>1</sub>**, ..., **z<sub>k</sub>**} be a subset of features of **X**. We define the miscoding of **Z** as a representation of **y** as:
+```python
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import accuracy_score
+from sklearn.model_selection import train_test_split
 
-![Miscoding](https://github.com/rleiva/fastautoml/blob/master/images/math_miscodingsubset.png)
+X_selected = X[:, selected_features]
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X_selected,
+    y,
+    test_size=0.25,
+    stratify=y,
+    random_state=1,
+)
+
+model = LogisticRegression(max_iter=1000)
+model.fit(X_train, y_train)
+
+predictions = model.predict(X_test)
+accuracy = accuracy_score(y_test, predictions)
+
+print(f"Accuracy: {accuracy:.4f}")
+```
+
+The selected features can therefore be used independently of the rest of `mnplib`. The output of `Miscoding` is compatible with standard scikit-learn workflows.
+
+## Feature Selection in AutoML
+
+Feature selection is also one of the core mechanisms used by the AutoML estimators in `mnplib`.
+
+For example, `NescienceClassifier` and `NescienceRegressor` evaluate candidate models using explicit model artifacts:
+
+* the subset of features used by the candidate;
+* the predictions generated by the fitted model;
+* the textual representation of the model.
+
+The selected feature subset contributes directly to the miscoding component of nescience. A candidate that uses too few relevant features may have high deficiency. A candidate that uses many irrelevant features may have high surplus. The best candidate is not necessarily the one that uses the largest number of features, nor the one that gives the best training score, but the one that achieves the lowest overall nescience.
+
+## Why Miscoding-Based Feature Selection?
+
+Many feature-selection methods focus on only one side of the problem.
+
+Some methods try to identify features that are strongly associated with the target. Others try to remove redundant features. Miscoding combines both concerns in a single framework.
+
+A good feature subset should satisfy two conditions:
+
+1. It should preserve the information needed to describe the target.
+2. It should avoid introducing information unrelated to the target.
+
+This makes miscoding especially useful when the objective is not only predictive performance, but also interpretability, compactness, and robustness.
+
+## Practical Interpretation
+
+The miscoding value should be interpreted as a measure of representational inadequacy.
+
+* A **low miscoding** feature is a good representation of the target.
+* A **high miscoding** feature is a poor representation of the target.
+* A subset with **high deficiency** does not contain enough relevant information.
+* A subset with **high surplus** contains too much irrelevant information.
+* A good subset balances both requirements.
+
+In practice, miscoding-based feature selection can be used before training a model, as part of a nescience-based AutoML workflow, or as an exploratory tool to understand which variables are most useful for representing a target.
+
+## Further Reading
+
+The following articles will provide additional examples and empirical comparisons:
+
+* *Miscoding of Random Distributions* — forthcoming.
+* *Correlation vs Miscoding* — forthcoming.
+* *Optimal Feature Selection* — forthcoming.
+* *Miscoding of Models* — forthcoming.
