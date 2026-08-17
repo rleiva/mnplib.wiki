@@ -1,15 +1,24 @@
 # Model Complexity
 
-Surfeit is a measure of how unnecessarily complex is a model. Surfeit computes how much longer is our current model with respect to the optimal, shortest possible, model. On the contrary of other measures of model complexity, surfeit does not penalize a very long model, if this model is the shortest possible one for this dataset.
+Surfeit measures the unnecessary complexity of a model.
 
-The class `Surfeit` allow us to compute the surfeit of a model that belongs to one of the supported families of models. Please, refer to the Reference API (TDB) to check the list of supported families of models.
+In the Minimum Nescience Principle, a model should not only make accurate predictions; it should also avoid unnecessary structure, arbitrary details, and accidental patterns from the training data. Surfeit captures this idea by estimating how much of a model description is longer or more complex than it needs to be.
+
+A long model is not necessarily a bad model. Some problems require complex models. Surfeit does **not** penalize a model simply because it is large; it penalizes a model when its description contains avoidable complexity. In this sense, surfeit is a measure of excess description length, not of size alone.
+
+The `Surfeit` class provides tools to estimate the surfeit of models belonging to supported model families. See the Reference API for the current list of supported model types.
 
 ## Avoiding Overfitting
 
-Surfeit allow us to compute the risk of a model being overfitting a dataset.
+Surfeit is useful for detecting models that may be overfitting the training data.
+
+Consider a dataset generated from a smooth sinusoidal curve:
 
 ```python
 import numpy as np
+
+n_samples = 900
+
 X = np.sort(np.random.rand(n_samples) * 3)
 y = np.cos(1.5 * np.pi * X)
 ```
@@ -18,56 +27,62 @@ For this example we have generated a dataset composed by 900 samples of a sinuso
 
 ![Sinusoidal Curve](https://github.com/rleiva/fastautoml/blob/master/images/SinusoidalCurve.png)
 
-We will fit the dataset using family of polynomial models, where the degree of the polynomials go from 1 to 15. 
+We can fit this dataset using polynomial models of increasing degree. Low-degree polynomials may be too simple and therefore inaccurate. High-degree polynomials may fit the training data very closely, but at the cost of introducing unnecessary complexity.
 
 ```python
+import numpy as np
+
 from sklearn.linear_model import LinearRegression
 from sklearn.preprocessing import PolynomialFeatures
 
-from fastautoml.fastautoml import Surfeit
-from fastautoml.fastautoml import Inaccuracy
+from mnplib.inaccuracy import Inaccuracy
+from mnplib.surfeit import Surfeit
 
-linacc   = list()
-lsurfeit = list()
+inaccuracy_values = []
+surfeit_values = []
+degrees = range(1, 16)
 
-for i in np.arange(1, 15):
-        
-    poly = PolynomialFeatures(degree=i, include_bias=False)
-    newX = poly.fit_transform(X[:, np.newaxis])
-    
-    linear_regression = LinearRegression()
-    linear_regression.fit(newX, y)
+for degree in degrees:
 
-    inacc.fit(newX, y)
-    inaccuracy = inacc.inaccuracy_model(linear_regression)
-    
-    sft.fit(newX, y)
-    surfeit = sft.surfeit_model(linear_regression)
-    
-    linacc.append(inaccuracy)
-    lsurfeit.append(surfeit)
+    poly = PolynomialFeatures(degree=degree, include_bias=False)
+    X_poly = poly.fit_transform(X[:, np.newaxis])
+
+    model = LinearRegression()
+    model.fit(X_poly, y)
+
+    inaccuracy = Inaccuracy()
+    inaccuracy.fit(X_poly, y)
+    inaccuracy_value = inaccuracy.inaccuracy_model(model)
+
+    surfeit = Surfeit()
+    surfeit.fit(X_poly, y)
+    surfeit_value = surfeit.surfeit_model(model)
+
+    inaccuracy_values.append(inaccuracy_value)
+    surfeit_values.append(surfeit_value)
 ```
+
+As the polynomial degree increases, the inaccuracy of the model usually decreases. At the same time, the surfeit may increase, indicating that the model is becoming more complex than necessary. This is a typical sign of overfitting: the model is no longer capturing only the regular structure of the data, but also accidental fluctuations in the training sample.
 
 Next figure show how the inaccuracy and the surfeit of the models changes as we increase the degree of the polynomial.
 
 ![Inaccuracy vs. Surfeit](https://github.com/rleiva/fastautoml/blob/master/images/InaccuracyVSsurfeit.png)
 
-As it was expected, the higher the degree of the polynomial, the smaller is the error of the model. However, at the same time we see that the higher the polynomial, the higher the surfeit of the model, and the higher the risk of overfitting.
+The Minimum Nescience Principle evaluates this trade-off by considering both:
 
-It is worth mentioning that the three metrics proposed by the minimum nescience principle (miscoding, inaccuracy and surfeit) are commensurable, that is, they have the same scale and the same units, and so, we can compare them.
+* **inaccuracy**, which measures how poorly the model predicts the target;
+* **surfeit**, which measures how unnecessarily complex the model is.
+
+Both quantities are normalized and commensurable, so they can be compared and combined as components of nescience.
+
+## Interpretation
+
+A model with low surfeit is compact relative to the information it contains. A model with high surfeit contains avoidable complexity.
+
+Surfeit should not be interpreted in isolation. A very simple model can have low surfeit but high inaccuracy. A very complex model can have low inaccuracy but high surfeit. The preferred model is the one that achieves the best balance between predictive adequacy and descriptive economy.
+
+This is the role of surfeit in the Minimum Nescience Principle: it helps distinguish models that genuinely capture structure from models that merely memorize the data.
 
 For more information about how to compute the surfeit of a model using the `Surfeit class see the following blog entries:
 
  * Surfeit of different families of models (TBD)
-
-## Mathematical Formulation
-
-Let's **X** be a dataset, **y** the target variable , and m a model. We define the surfeit of the model m for the target values **y**, as:
-
-![Feature Miscoding](https://github.com/rleiva/fastautoml/blob/master/images/math_surfeit.png)
-
-If **x** is a qualitative vector (either a feature or the target variable) taking values from a set labels **G** = {g<sub>1</sub>, ..., g<sub>l</sub>}, the Kolmogorov complexity of **x** can be approximated by:
-
-![Kolmogorov Compression](https://github.com/rleiva/fastautoml/blob/master/images/math_kolmogorovcompression.png)
-
-If **x** is a quantitative vector, it has to be discretized first.
