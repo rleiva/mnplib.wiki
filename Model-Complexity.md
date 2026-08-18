@@ -23,15 +23,28 @@ X = np.sort(np.random.rand(n_samples) * 3)
 y = np.cos(1.5 * np.pi * X)
 ```
 
+This dataset contains a regular pattern. The target is generated from a cosine function, so a good model should capture the smooth structure of the curve without introducing unnecessary complexity.
+
+We can visualize the dataset as follows:
+
+```python
+import matplotlib.pyplot as plt
+
+plt.figure(figsize=(8, 4))
+plt.scatter(X, y, s=10)
+plt.xlabel("X")
+plt.ylabel("y")
+plt.title("Sinusoidal dataset")
+plt.show()
+```
+
 For this example we have generated a dataset composed by 900 samples of a sinusoidal curve.
 
 ![Sinusoidal Curve](https://github.com/rleiva/fastautoml/blob/master/images/SinusoidalCurve.png)
 
-We can fit this dataset using polynomial models of increasing degree. Low-degree polynomials may be too simple and therefore inaccurate. High-degree polynomials may fit the training data very closely, but at the cost of introducing unnecessary complexity.
+Next, we fit polynomial models of increasing degree. Low-degree polynomials may be too simple and therefore inaccurate. High-degree polynomials may fit the training data very closely, but at the cost of introducing unnecessary complexity.
 
 ```python
-import numpy as np
-
 from sklearn.linear_model import LinearRegression
 from sklearn.preprocessing import PolynomialFeatures
 
@@ -62,24 +75,41 @@ for degree in degrees:
     surfeit_values.append(surfeit_value)
 ```
 
-As the polynomial degree increases, the inaccuracy of the model usually decreases. At the same time, the surfeit may increase, indicating that the model is becoming more complex than necessary. This is a typical sign of overfitting: the model is no longer capturing only the regular structure of the data, but also accidental fluctuations in the training sample.
+We can now compare how inaccuracy and surfeit evolve as the polynomial degree increases:
 
+```python
+plt.figure(figsize=(8, 4))
+
+plt.plot(degrees, inaccuracy_values, marker="o", label="Inaccuracy")
+plt.plot(degrees, surfeit_values, marker="o", label="Surfeit")
+
+plt.xlabel("Polynomial degree")
+plt.ylabel("Value")
+plt.title("Inaccuracy and surfeit by polynomial degree")
+plt.legend()
+plt.grid(True, alpha=0.3)
+plt.show()
+```
 Next figure show how the inaccuracy and the surfeit of the models changes as we increase the degree of the polynomial.
 
 ![Inaccuracy vs. Surfeit](https://github.com/rleiva/fastautoml/blob/master/images/InaccuracyVSsurfeit.png)
 
-The Minimum Nescience Principle evaluates this trade-off by considering both:
+As expected, increasing the degree of the polynomial usually reduces the inaccuracy of the model. A more flexible model can fit the training data more closely.
 
-* **inaccuracy**, which measures how poorly the model predicts the target;
-* **surfeit**, which measures how unnecessarily complex the model is.
+However, this improvement may come at a cost. As the degree increases, the model may also become unnecessarily complex. In that case, surfeit increases, indicating that the model is starting to encode details that are not essential to the underlying structure of the dataset.
 
-Both quantities are normalized and commensurable, so they can be compared and combined as components of nescience.
+This is the typical signature of overfitting: the model is no longer capturing only the regular structure of the data, but also accidental fluctuations in the training sample.
 
 ## Interpretation
 
-A model with low surfeit is compact relative to the information it contains. A model with high surfeit contains avoidable complexity.
+Surfeit should not be interpreted in isolation. A very simple model can have low surfeit but high inaccuracy. Such a model is compact, but it does not explain the data well. A very complex model can have low inaccuracy but high surfeit. Such a model predicts the training data well, but it may contain unnecessary structure and may generalize poorly. The preferred model is the one that achieves the best balance between predictive adequacy and descriptive economy.
 
-Surfeit should not be interpreted in isolation. A very simple model can have low surfeit but high inaccuracy. A very complex model can have low inaccuracy but high surfeit. The preferred model is the one that achieves the best balance between predictive adequacy and descriptive economy.
+The Minimum Nescience Principle evaluates this balance by considering both:
+
+- **inaccuracy**, which measures how poorly the model predicts the target;
+- **surfeit**, which measures how unnecessarily complex the model is.
+
+Both quantities are normalized and commensurable, so they can be compared and combined as components of nescience.
 
 This is the role of surfeit in the Minimum Nescience Principle: it helps distinguish models that genuinely capture structure from models that merely memorize the data.
 
