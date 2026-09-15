@@ -2,7 +2,7 @@
 
 Inaccuracy measures the discrepancy between the observed target values and the predictions produced by a model.
 
-In conventional machine learning, model quality is often summarized with task-specific metrics such as accuracy, mean squared error, F1 score, or \(R^2\). These metrics are useful, but they are not always directly comparable across different types of problems. Inaccuracy provides a normalized information-based measure of predictive error. It estimates how difficult it is to reconstruct the real target values from the predictions, and how difficult it is to reconstruct the predictions from the real target values.
+In conventional machine learning, model quality is often summarized with task-specific metrics such as accuracy, mean squared error, F1 score, or \(R^2\). These metrics are useful, but they are not always directly comparable across different types of problems. Inaccuracy provides a normalized complexity-based measure of predictive error. It estimates how difficult it is to reconstruct the real target values from the predictions, and how difficult it is to reconstruct the predictions from the real target values.
 
 Another way to interpret inaccuracy is as the amount of correction required to fix the errors made by the model. A model with low inaccuracy produces predictions that contain most of the relevant information in the target. A model with high inaccuracy produces predictions that are far from the observed target values.
 
@@ -13,7 +13,7 @@ In `mnplib`, inaccuracy is one of the four components of nescience:
 - **Inaccuracy**, which measures the discrepancy between predicted and observed target values.
 - **Surfeit**, which measures unnecessary complexity in the model description.
 
-The `Inaccuracy` class and the `inaccuracy_score()` functional interface allow you to compute the inaccuracy of a set of predictions with respect to a target vector.
+The `Inaccuracy` class and the `inaccuracy_predictions()` functional interface allow you to compute the inaccuracy of a set of predictions with respect to a target vector.
 
 ## Model Evaluation
 
@@ -59,43 +59,15 @@ print(f"Test accuracy: {accuracy:.4f}")
 Accuracy measures the fraction of correctly classified observations. Inaccuracy measures the information discrepancy between the real target values and the predictions.
 
 ```python
-from mnplib.inaccuracy import inaccuracy_score
+from mnplib.inaccuracy import inaccuracy_model
 
 predictions = tree.predict(X_test)
-
-model_inaccuracy = inaccuracy_score(
-    y_test,
-    predictions,
-)
+model_inaccuracy = inaccuracy_model(tree, X=X_test, y=y_test)
 
 print(f"Test inaccuracy: {model_inaccuracy:.4f}")
 ```
 
 Lower values are better. A value close to zero means that the predictions are very close to the target values from the point of view of the empirical code-length approximation used by `mnplib`.
-
-## Training Inaccuracy and Test Inaccuracy
-
-It is often useful to compare the inaccuracy on the training data and on an external test set.
-
-```python
-train_predictions = tree.predict(X_train)
-test_predictions = tree.predict(X_test)
-
-train_inaccuracy = inaccuracy_score(
-    y_train,
-    train_predictions,
-)
-
-test_inaccuracy = inaccuracy_score(
-    y_test,
-    test_predictions,
-)
-
-print(f"Training inaccuracy: {train_inaccuracy:.4f}")
-print(f"Test inaccuracy:     {test_inaccuracy:.4f}")
-```
-
-If the training inaccuracy is much lower than the test inaccuracy, the model may be overfitting the training data. This is analogous to comparing training and test accuracy, but inaccuracy has the advantage of being expressed on the same normalized scale as the other nescience components.
 
 ## Inaccuracy of Predictions
 
@@ -110,12 +82,12 @@ predictions = tree.predict(X_test)
 you can compute its inaccuracy directly:
 
 ```python
-prediction_inaccuracy = inaccuracy_score(
-    y_test,
-    predictions,
-)
+from mnplib.inaccuracy import inaccuracy_predictions
 
-print(f"Prediction inaccuracy: {prediction_inaccuracy:.4f}")
+predictions = tree.predict(X_test)
+model_inaccuracy = inaccuracy_predictions(predictions, y=y_test)
+
+print(f"Test inaccuracy: {model_inaccuracy:.4f}")
 ```
 
 This is the recommended workflow when using external models, custom algorithms, saved predictions, or models implemented outside scikit-learn.
@@ -184,7 +156,7 @@ for min_samples_leaf in leaf_sizes:
         {
             "min_samples_leaf": min_samples_leaf,
             "accuracy": model.score(X_test, y_test),
-            "inaccuracy": inaccuracy_score(y_test, predictions),
+            "inaccuracy": inaccuracy_predictions(predictions, y=y_test),
         }
     )
 ```
@@ -197,6 +169,15 @@ import pandas as pd
 results = pd.DataFrame(rows)
 
 results
+```
+
+```text
+min_samples_leaf    accuracy    inaccuracy
+1                   0.000000    0.095907
+2                   0.009009    0.157993
+5                   0.000000    0.252795
+10                  0.009009    0.364815
+20                  0.009009    0.481783
 ```
 
 A model with higher accuracy will often have lower inaccuracy, but the two quantities should not be interpreted as identical. Accuracy counts exact classification hits. Inaccuracy measures the information discrepancy between the target vector and the prediction vector.
