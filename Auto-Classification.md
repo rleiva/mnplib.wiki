@@ -78,46 +78,60 @@ During fitting, the classifier:
 5. Computes deficiency, surplus, inaccuracy, surfeit, and total nescience.
 6. Selects the candidate with the lowest nescience.
 
-To display the results of each candidate while fitting, enable verbose output:
+You can perform an analysis of the result by:
 
 ```python
-model = NescienceClassifier(
-    random_state=1,
-    verbose=1,
-)
+from mnplib.reporting import format_analysis
 
-model.fit(X_train, y_train)
+print(format_analysis(model.explain()))
 ```
 
-### Evaluating the selected model
+```text
+Auto-Classification Analysis
+===========================================================================
+Selected candidate  decision_tree_classifier_prefix_2_ccp_6_alpha_0.0269295
+Model family                                       decision_tree_classifier
+Model type                                           DecisionTreeClassifier
+Evaluated samples                                                      1347
+Numeric bins                                                             13
+Selected count                                                            2
+Selected features                                                  x21, x33
+Subset reliability                                                 Reliable
 
-The `score()` method returns the native score of the selected scikit-learn classifier. For the currently supported classifiers, this is conventional classification accuracy:
+Nescience                                                            0.6074
+Deficiency                                                           0.5698
+Surplus                                                              0.7299
+Inaccuracy                                                           0.7467
+Surfeit                                                              0.2471
+
+Candidate evaluation
+---------------------------------------------------------------------------
+Data                                                          Training data
+Accuracy                                                             28.36%
+
+Hyperparameters
+---------------------------------------------------------------------------
+ccp_alpha                                              0.026929517357603336
+
+Aggregation
+---------------------------------------------------------------------------
+Method                                                            euclidean
+Weights                    deficiency=1, surplus=1, inaccuracy=1, surfeit=1
+===========================================================================
+```
+
+The score() method returns the native score of the selected scikit-learn classifier. For the currently supported classifiers, this is conventional classification accuracy:
 
 ```python
 test_accuracy = model.score(X_test, y_test)
-selected_model = model.get_model()
-
-print(f"Test accuracy: {test_accuracy:.4f}")
-print(f"Selected candidate: {model.best_candidate_name_}")
-print(f"Selected model type: {selected_model.estimator}")
-print(f"Training nescience: {model.nescience_score():.4f}")
 ```
 
-A representative result is:
-
-```text
-Test accuracy: 0.9689
-Selected candidate: logistic_C_1
-Selected model type: LogisticRegression(max_iter=1000, penalty=None, random_state=1)
-Training nescience: 0.5786
-```
-
-The exact result may vary slightly across versions of Python, scikit-learn, and `mnplib`.
+The exact result may vary slightly across versions of Python, scikit-learn, and mnplib.
 
 Two different quantities are reported:
 
-* **Test accuracy** measures predictive performance on observations that were not used to fit or select the model. Higher values are better.
-* **Training nescience** measures the overall quality of the selected model with respect to the training representation. Lower values are better.
+* Test accuracy measures predictive performance on observations that were not used to fit or select the model. Higher values are better.
+* Training nescience measures the overall quality of the selected model with respect to the training representation. Lower values are better.
 
 They should not be interpreted as equivalent metrics.
 
@@ -147,14 +161,33 @@ This makes the result easier to inspect, interpret, reuse, and extend. The selec
 
 ```python
 selected_model = model.get_model()
+print(selected_model)
+```
 
-print(selected_model.estimator)
+```text
+DecisionTreeClassifier(ccp_alpha=0.026929517357603336, random_state=1)
 ```
 
 Once retrieved, the estimator can be used as any other fitted scikit-learn model:
 
 ```python
-selected_model.estimator.get_params()
+selected_model.get_params()
+```
+
+```text
+{'ccp_alpha': 0.026929517357603336,
+ 'class_weight': None,
+ 'criterion': 'gini',
+ 'max_depth': None,
+ 'max_features': None,
+ 'max_leaf_nodes': None,
+ 'min_impurity_decrease': 0.0,
+ 'min_samples_leaf': 1,
+ 'min_samples_split': 2,
+ 'min_weight_fraction_leaf': 0.0,
+ 'monotonic_cst': None,
+ 'random_state': 1,
+ 'splitter': 'best'}
 ```
 
 ## Inspecting the Candidate Search
@@ -187,7 +220,6 @@ columns = [
     "candidate",
     "model_type",
     "nescience",
-    "estimator_score",
     "deficiency",
     "surplus",
     "inaccuracy",
@@ -199,14 +231,14 @@ results[columns]
 
 The table is sorted by increasing nescience, so the selected candidate appears in the first row.
 
-| candidate | model_type | nescience | estimator_score | deficiency | surplus | inaccuracy | surfeit
--- | -- | -- | -- | -- | -- | -- | --
-logistic_regression_prefix_20 | LogisticRegression | 0.540889 | 0.947290 | 0.200217 | 0.814152 | 0.109430 | 0.674787
-logistic_regression_prefix_22 | LogisticRegression | 0.541959 | 0.964365 | 0.187799 | 0.816878 | 0.078448 | 0.682762
-logistic_regression_prefix_19 | LogisticRegression | 0.542061 | 0.943578 | 0.204846 | 0.812695 | 0.115921 | 0.677826
-logistic_regression_prefix_18 | LogisticRegression | 0.542872 | 0.939124 | 0.214600 | 0.810530 | 0.130233 | 0.677399
-logistic_regression_prefix_24 | LogisticRegression | 0.543290 | 0.968077 | 0.181979 | 0.817994 | 0.068195 | 0.688312
-... | ... | ... | ... | ... | ... | ... | ...
+```text
+candidate    model_type    nescience    deficiency    surplus    inaccuracy    surfeit
+decision_tree_classifier_prefix_2_ccp_6_alpha_...    DecisionTreeClassifier    0.607441   0.569821    0.729854    0.746670    0.247059
+decision_tree_classifier_prefix_3_ccp_7_alpha_...    DecisionTreeClassifier    0.607441   0.569821    0.729854    0.746670    0.247059
+decision_tree_classifier_prefix_3_ccp_6_alpha_...    DecisionTreeClassifier    0.630809   0.550544    0.720985    0.666940    0.569170
+decision_tree_classifier_prefix_2_ccp_5_alpha_...    DecisionTreeClassifier    0.634075   0.569821    0.729854    0.682670    0.533654
+... 
+```
 
 This information is useful for understanding why a model was selected. For example, a highly accurate model may not be chosen if it requires excessive descriptive complexity or uses many irrelevant features.
 
@@ -220,15 +252,8 @@ components = model.components()
 print(components)
 ```
 
-A possible result is:
-
-```python
-{
-    "deficiency": 0.0,
-    "surplus": 0.69,
-    "inaccuracy": 0.12,
-    "surfeit": 0.81,
-}
+```text
+{'deficiency': 0.5698206042543714, 'surplus': 0.72985374406389, 'inaccuracy': 0.7466700198380961, 'surfeit': 0.24705882352941178}
 ```
 
 The dominant component indicates the principal weakness of the model:
@@ -242,10 +267,53 @@ The `explain()` method provides a higher-level interpretation:
 
 ```python
 explanation = model.explain()
+explanation
+```
 
-print(explanation["dominant_component"])
-print(explanation["profile"])
-print(explanation["recommendation"])
+```text
+{'deficiency': 0.5698206042543714,
+ 'surplus': 0.72985374406389,
+ 'miscoding': 0.72985374406389,
+ 'is_reliable': True,
+ 'failure_reason': None,
+ 'resolved_n_bins': 13,
+ 'n_samples': 1347,
+ 'n_observed_joint_states': 327,
+ 'mean_joint_occupancy': 4.1192660550458715,
+ 'n_singleton_joint_states': 159,
+ 'singleton_fraction': 0.48623853211009177,
+ 'mask': array([False, False, False, False, False, False, False, False, False,
+        False, False, False, False, False, False, False, False, False,
+        False, False, False,  True, False, False, False, False, False,
+        False, False, False, False, False, False,  True, False, False,
+        False, False, False, False, False, False, False, False, False,
+        False, False, False, False, False, False, False, False, False,
+        False, False, False, False, False, False, False, False, False,
+        False]),
+ 'n_selected_features': 2,
+ 'selected_features': [21, 33],
+ 'selected_feature_names': ['x21', 'x33'],
+ 'redundancy_weights': array([0.96714903, 0.96714903]),
+ 'feature_weights': array([4685.67706174, 3225.58462001]),
+ 'nescience': 0.6074405710778741,
+ 'aggregation': 'euclidean',
+ 'weights': {'deficiency': np.float64(1.0),
+  'surplus': np.float64(1.0),
+  'inaccuracy': np.float64(1.0),
+  'surfeit': np.float64(1.0)},
+ 'inaccuracy': 0.7466700198380961,
+ 'surfeit': 0.24705882352941178,
+ 'dominant_component': 'inaccuracy',
+ 'profile': 'poor_input_representation',
+ 'profile_explanation': 'The selected input representation is both insufficient for the target and rich in target-irrelevant information.',
+ 'recommendation': 'Dominant source of nescience: inaccuracy (0.7467). Improve the learner: tune hyperparameters, change the model class, improve training, handle imbalance, or check whether the predictive task is well specified.',
+ 'candidate': 'decision_tree_classifier_prefix_2_ccp_6_alpha_0.0269295',
+ 'model_type': 'DecisionTreeClassifier',
+ 'family': 'decision_tree_classifier',
+ 'hyperparameters': {'ccp_alpha': 0.026929517357603336},
+ 'task': 'classification',
+ 'native_estimator_score': 0.2835931700074239,
+ 'evaluation_context': 'training'}
 ```
 
 ## Further Reading
