@@ -56,6 +56,10 @@ accuracy = tree.score(X_test, y_test)
 print(f"Test accuracy: {accuracy:.4f}")
 ```
 
+```text
+Test accuracy: 0.8489
+```
+
 Accuracy measures the fraction of correctly classified observations. Inaccuracy measures the information discrepancy between the real target values and the predictions.
 
 ```python
@@ -67,7 +71,40 @@ model_inaccuracy = inaccuracy_model(tree, X=X_test, y=y_test)
 print(f"Test inaccuracy: {model_inaccuracy:.4f}")
 ```
 
+```text
+Test inaccuracy: 0.2625
+```
+
 Lower values are better. A value close to zero means that the predictions are very close to the target values from the point of view of the empirical code-length approximation used by `mnplib`.
+
+A more advance report can computed using the `Inaccuracy` class:
+
+```python
+from mnplib.inaccuracy import Inaccuracy
+from mnplib.reporting import format_analysis
+
+inaccuracy = Inaccuracy()
+inaccuracy.fit(X, y)
+report = inaccuracy.model_analysis(tree)
+print(format_analysis(report))
+```
+
+```text
+Inaccuracy Analysis
+========================================
+Samples                             1797
+Target type                  categorical
+
+Inaccuracy                        0.2004
+Accuracy                          90.48%
+
+Code lengths (bits)
+----------------------------------------
+Target                          5969.230
+Predictions                     5965.875
+Joint                           7162.123
+========================================
+```
 
 ## Inaccuracy of Predictions
 
@@ -76,18 +113,16 @@ The inaccuracy metric works directly with predictions. This means that it can be
 For example, once you have a vector of predictions:
 
 ```python
-predictions = tree.predict(X_test)
-```
-
-you can compute its inaccuracy directly:
-
-```python
 from mnplib.inaccuracy import inaccuracy_predictions
 
 predictions = tree.predict(X_test)
 model_inaccuracy = inaccuracy_predictions(predictions, y=y_test)
 
 print(f"Test inaccuracy: {model_inaccuracy:.4f}")
+```
+
+```text
+Test inaccuracy: 0.2625
 ```
 
 This is the recommended workflow when using external models, custom algorithms, saved predictions, or models implemented outside scikit-learn.
@@ -103,39 +138,33 @@ from sklearn.datasets import load_diabetes
 from sklearn.linear_model import LinearRegression
 from sklearn.model_selection import train_test_split
 
-from mnplib.inaccuracy import inaccuracy_score
+from mnplib.inaccuracy import inaccuracy_predictions
 
 X, y = load_diabetes(return_X_y=True)
 
-X_train, X_test, y_train, y_test = train_test_split(
-    X,
-    y,
-    test_size=0.25,
-    random_state=1,
-)
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=1)
 
 model = LinearRegression()
 model.fit(X_train, y_train)
 
 predictions = model.predict(X_test)
 
-regression_inaccuracy = inaccuracy_score(
-    y_test,
-    predictions,
-    n_bins="auto",
-)
+regression_inaccuracy = inaccuracy_predictions(predictions, y=y_test)
 
 print(f"Regression inaccuracy: {regression_inaccuracy:.4f}")
 ```
 
-For numeric targets, the choice of discretization resolution matters. The default `"auto"` option selects a reasonable number of bins from the sample size. This makes the metric easy to use in ordinary workflows while keeping the empirical representation finite.
+```text
+Regression inaccuracy: 0.0630
+```
 
 ## Comparing Models
 
 Inaccuracy can be used to compare several models trained on the same task.
 
 ```python
-from sklearn.tree import DecisionTreeClassifier
+X, y = load_digits(return_X_y=True)
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, stratify=y, random_state=1)
 
 leaf_sizes = [1, 2, 5, 10, 20]
 
@@ -184,7 +213,7 @@ A model with higher accuracy will often have lower inaccuracy, but the two quant
 
 ## Inaccuracy in AutoML
 
-In `mnplib` version 2, inaccuracy is also used internally by the AutoML estimators.
+In `mnplib` inaccuracy is also used internally by the AutoML estimators.
 
 For example, `NescienceClassifier` and `NescienceRegressor` evaluate candidate models using several components at the same time:
 
@@ -199,33 +228,11 @@ components = model.components()
 components
 ```
 
-The returned dictionary contains the nescience components of the selected model:
-
-```python
-{
-    "deficiency": ...,
-    "surplus": ...,
-    "inaccuracy": ...,
-    "surfeit": ...,
-}
-```
-
-You can also inspect all evaluated candidates:
-
-```python
-results = model.results_dataframe()
-
-results[
-    [
-        "candidate",
-        "nescience",
-        "deficiency",
-        "surplus",
-        "inaccuracy",
-        "surfeit",
-        "native_estimator_score",
-    ]
-]
+```text
+{'deficiency': 0.5698206042543714,
+ 'surplus': 0.72985374406389,
+ 'inaccuracy': 0.7466700198380961,
+ 'surfeit': 0.24705882352941178}
 ```
 
 This table helps explain why a candidate was selected. A model with very low inaccuracy is not always the best model according to the Minimum Nescience Principle. It may use a poor representation of the target, or it may require an unnecessarily complex model description. The selected model is the one that achieves the best balance among all nescience components.
