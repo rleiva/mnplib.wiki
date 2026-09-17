@@ -96,6 +96,8 @@ This interpretation is different from correlation or mutual information alone. A
 The `Miscoding` class can also be used to select a subset of features.
 
 ```python
+import numpy as np
+
 selected_features = miscoding.select_features()
 feature_analysis[selected_features]
 
