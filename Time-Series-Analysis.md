@@ -2,7 +2,7 @@
 
 A time series is a sequence of data points X = {x<sub>1</sub>, x<sub>2</sub>, ..., x<sub>n</sub>} measured at fixed time intervals. From a machine learning point of view, forecasting a time series refer to the problem of estimating the unknown x<sub>t+1</sub> value given the known previous k values x<sub>t</sub>, ..., x<sub>t-k</sub>.
 
-The `mnplib` library provides the class `TimeSeries` to analyze and find optimal models for time series.
+The `mnplib` library provides the class `TimeSeriesAnalysis` to analyze time series.
 
 ## Auto-miscoding
 
@@ -42,16 +42,15 @@ As we can observe, the auto-correlation tell us that all the past weeks have an 
 Let see how auto-miscoding applies to the same time series:
 
 ```python
-from mnplib.timeseries import TimeSeries
-ts = TimeSeries(auto=False)
-ts.fit(data)
-mscd = ts.auto_miscoding(max_lag=100)
+from mnplib.timeseries import TimeSeriesAnalysis
+data_analysis = TimeSeriesAnalysis(max_lag=100).fit(data)
+data_lags = data_analysis.lag_analysis()
 ```
 
+Display the results
 
 ```python
-plt.bar(x=np.arange(len(mscd)), height=mscd)
-plt.xlabel("Lag")
+plt.bar(x=np.arange(len(data_lags)), height=data_lags["miscoding"])plt.xlabel("Lag")
 plt.ylabel("Miscoding")
 plt.title("Auto-miscoding")
 plt.show()
