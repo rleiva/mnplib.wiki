@@ -73,7 +73,7 @@ from mnplib.timeseries import TimeSeries
 Let's start by loading the sample data: US Macroeconomic Data for 1959Q1 - 2009Q3.
 
 ```python
-data = datasets.macrodata.load_pandas().data
+mdata = datasets.macrodata.load_pandas().data
 mdata.plot()
 plt.show()
 ```
@@ -83,28 +83,33 @@ plt.show()
 Our goal is to identify which ones are the attributes that have a higher (temporal) predictive power over the unemployment rates. As an example, we will compare "realgdp" (real gross domestic product) and "realgovt" (real federal consumption expenditures & gross investment).
 
 ```python
-mdata = mdata.drop(["year", "quarter"], axis=1)
 y = mdata["unemp"]
-X = mdata.drop(["unemp"], axis=1)
-ts = TimeSeries(multivariate=True, auto=False)
-ts.fit(y, X)
+X = mdata[["realgdp", "realgovt"]]
+macro_analysis = TimeSeriesAnalysis(max_lag=50).fit(y, X)
+macro_lags = macro_analysis.lag_analysis()
 ```
 
 And let's compute the cross-miscoding of "unemp" with given a lagged version of "realgdp".
 
 ```python
-mscd = ts.cross_miscoding(attribute=0, max_lag=50)
-plt.bar(x=np.arange(len(mscd)), height=mscd)
+realgdp = macro_lags[macro_lags["attribute"] == "realgdp"]
+plt.xlabel("Lag")
+plt.ylabel("Miscoding")
+plt.title("Real federal consumption expenditures & gross investment")
+plt.bar(x=np.arange(len(realgdp)), height=realgdp["miscoding"])
 plt.show()
 ```
 
 ![Auto-miscoding](https://github.com/rleiva/fastautoml/blob/master/images/realgdp.png)
 
-Let's compute the cross-miscoding of "unemp" with given a lagged version of "realgdp".
+Let's compute the cross-miscoding of "unemp" with given a lagged version of "realgovt".
 
 ```python
-mscd = ts.cross_miscoding(attribute=3, max_lag=50)
-plt.bar(x=np.arange(len(mscd)), height=mscd)
+realgovt = macro_lags[macro_lags["attribute"] == "realgovt"]
+plt.xlabel("Lag")
+plt.ylabel("Miscoding")
+plt.title("Real gross domestic product")
+plt.bar(x=np.arange(len(realgovt)), height=realgovt["miscoding"])
 plt.show()
 ```
 
